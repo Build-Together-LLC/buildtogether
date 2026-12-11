@@ -1,13 +1,16 @@
 [
  {
   "cc_email": "hr@buildtogether.co.in",
-  "default_holiday_list": "",
+  "default_holiday_list": "Build Together Head Office",
   "docstatus": 0,
   "doctype": "BuildTogether Settings",
   "enable_interview_emails": 1,
   "enable_salary_slip_emails": 1,
-  "modified": "2026-07-16 09:54:42.589968",
+  "modified": "2026-12-11 12:00:00.000000",
   "name": "BuildTogether Settings",
-  "sender_name": "BuildTogether HR"
+  "sender_name": "BuildTogether HR",
+  "enable_timesheet_reminders": 1,
+  "timesheet_reminder_template": "Timesheet Reminder",
+  "timesheet_summary_template": "Timesheet Reminder Summary"
  }
 ]

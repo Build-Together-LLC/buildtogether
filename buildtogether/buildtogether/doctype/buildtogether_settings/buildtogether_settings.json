@@ -12,7 +12,11 @@
   "enable_interview_emails",
   "enable_salary_slip_emails",
   "defaults",
-  "default_holiday_list"
+  "default_holiday_list",
+  "timesheet_reminder_section",
+  "enable_timesheet_reminders",
+  "timesheet_reminder_template",
+  "timesheet_summary_template"
  ],
  "fields": [
   {
@@ -58,13 +62,41 @@
    "fieldtype": "Link",
    "label": "Holiday List",
    "options": "Holiday List"
+  },
+  {
+   "fieldname": "timesheet_reminder_section",
+   "fieldtype": "Section Break",
+   "label": "Timesheet Reminder"
+  },
+  {
+   "default": "0",
+   "description": "Every night at 10 PM, email employees who have not submitted a Timesheet for the previous day.",
+   "fieldname": "enable_timesheet_reminders",
+   "fieldtype": "Check",
+   "label": "Timesheet Reminder Emails"
+  },
+  {
+   "depends_on": "enable_timesheet_reminders",
+   "fieldname": "timesheet_reminder_template",
+   "fieldtype": "Link",
+   "label": "Reminder Template",
+   "mandatory_depends_on": "enable_timesheet_reminders",
+   "options": "Email Template"
+  },
+  {
+   "depends_on": "enable_timesheet_reminders",
+   "description": "Sent to the CC Email above with the list of employees who missed.",
+   "fieldname": "timesheet_summary_template",
+   "fieldtype": "Link",
+   "label": "HR Summary Template",
+   "options": "Email Template"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-07-16 12:38:49.903292",
+ "modified": "2026-12-11 12:00:00.000000",
  "modified_by": "shivaparadise2006@gmail.com",
  "module": "BuildTogether",
  "name": "BuildTogether Settings",

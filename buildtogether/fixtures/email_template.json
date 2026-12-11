@@ -1,0 +1,20 @@
+[
+ {
+  "docstatus": 0,
+  "doctype": "Email Template",
+  "modified": "2026-12-11 12:00:00.000000",
+  "name": "Timesheet Reminder",
+  "response_html": "<p>Hi {{ employee_name }},</p>\n<p>You have not submitted your timesheet for <b>{{ formatted_date }}</b>.</p>\n{% if draft_timesheet %}\n<p>Your draft <a href=\"{{ draft_timesheet_url }}\">{{ draft_timesheet }}</a> is saved but not submitted. Please check it and click <b>Submit</b>.</p>\n{% else %}\n<p>Please <a href=\"{{ timesheet_url }}\">fill in your timesheet</a> and submit it.</p>\n{% endif %}\n<p>If you were on leave that day, please apply for leave so this reminder stops.</p>\n<p>Thanks,<br>BuildTogether HR</p>\n{{ email_signature or \"\" }}\n",
+  "subject": "Timesheet not submitted for {{ formatted_date }}",
+  "use_html": 1
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Email Template",
+  "modified": "2026-12-11 12:00:00.000000",
+  "name": "Timesheet Reminder Summary",
+  "response_html": "<p>{{ employees | length }} employee(s) have not submitted a timesheet for <b>{{ formatted_date }}</b>:</p>\n<table border=\"1\" cellpadding=\"6\" style=\"border-collapse: collapse;\">\n<tr><th>Employee</th><th>Name</th><th>Email</th><th>Draft</th></tr>\n{% for e in employees %}\n<tr><td>{{ e.name }}</td><td>{{ e.employee_name }}</td><td>{{ e.email or \"No email on record\" }}</td><td>{{ e.draft_timesheet or \"\" }}</td></tr>\n{% endfor %}\n</table>\n",
+  "subject": "Timesheets not submitted for {{ formatted_date }} ({{ employees | length }})",
+  "use_html": 1
+ }
+]

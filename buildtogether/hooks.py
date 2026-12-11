@@ -162,7 +162,8 @@ fixtures = [
     {
         "dt": "Custom Field",
         "filters": [["name", "in", [
-            "Employee-custom_biometric_id"
+            "Employee-custom_biometric_id",
+            "Employee-custom_skip_timesheet_reminder"
         ]]]
     },
     {
@@ -172,8 +173,19 @@ fixtures = [
     {
         "dt": "Web Form",
         "filters": [["name", "=", "employee-onboarding"]]
+    },
+    {
+        "dt": "Email Template",
+        "filters": [["name", "in", ["Timesheet Reminder", "Timesheet Reminder Summary"]]]
     }
 ] 
+
+scheduler_events = {
+    "cron": {
+        # 10 PM (system time zone, Asia/Kolkata): remind about the previous day.
+        "0 22 * * *": ["buildtogether.hr.timesheet_reminder.send_daily_reminders"]
+    }
+}
  
 # --------------- 
 
