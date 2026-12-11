@@ -138,7 +138,7 @@ class IntegrationTestTimesheetReminder(IntegrationTestCase):
 
 
 class IntegrationTestTimesheetReminderToggle(IntegrationTestCase):
-	"""Only HR roles can change Employee "Enable Timesheet Reminder"."""
+	"""Only HR roles can see and change Employee "Enable Timesheet Reminder"."""
 
 	def setUp(self):
 		self.emp = frappe.get_doc(
@@ -155,11 +155,21 @@ class IntegrationTestTimesheetReminderToggle(IntegrationTestCase):
 		).insert()
 		self.assertEqual(self.emp.custom_enable_timesheet_reminder, 1)
 
-	def save_as(self, roles):
+	def user_with(self, roles):
 		email = f"zzts-{roles[0].lower().replace(' ', '-')}@example.com"
 		if not frappe.db.exists("User", email):
 			user = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Zzts"}).insert()
 			user.add_roles(*roles)
+		return email
+
+	def can_see(self, roles):
+		with self.set_user(self.user_with(roles)):
+			return frappe.get_doc("Employee", self.emp.name).has_permlevel_access_to(
+				"custom_enable_timesheet_reminder"
+			)
+
+	def save_as(self, roles):
+		email = self.user_with(roles)
 		doc = frappe.get_doc("Employee", self.emp.name)
 		doc.custom_enable_timesheet_reminder = 0
 		doc.first_name = "Zzts Changed"
@@ -180,3 +190,8 @@ class IntegrationTestTimesheetReminderToggle(IntegrationTestCase):
 		doc = self.save_as(["Zzts Employee Editor"])
 		self.assertEqual(doc.first_name, "Zzts Changed")
 		self.assertEqual(doc.custom_enable_timesheet_reminder, 1)
+
+	def test_only_hr_can_see_it(self):
+		self.assertTrue(self.can_see(["HR User"]))
+		self.assertTrue(self.can_see(["HR Manager"]))
+		self.assertFalse(self.can_see(["Employee"]))
