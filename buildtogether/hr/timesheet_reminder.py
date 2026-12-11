@@ -6,7 +6,7 @@ BuildTogether Settings, and HR gets one summary of everyone who missed.
 
 Nobody is reminded for a day that is a holiday in their Holiday List, that is
 covered by an approved full-day Leave Application, that is before their joining
-date, or when the Employee is ticked "Skip Timesheet Reminder".
+date, or when HR has unticked "Enable Timesheet Reminder" on the Employee.
 """
 
 import frappe
@@ -78,7 +78,7 @@ def get_employees_without_timesheet(date):
 		filters={
 			"status": "Active",
 			"date_of_joining": ["<=", date],
-			"custom_skip_timesheet_reminder": 0,
+			"custom_enable_timesheet_reminder": 1,
 		},
 		fields=["name", "employee_name", "company", "prefered_email", "company_email", "user_id"],
 		order_by="employee_name",

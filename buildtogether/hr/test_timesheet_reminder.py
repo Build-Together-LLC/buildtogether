@@ -1,4 +1,5 @@
 import frappe
+from frappe.permissions import add_permission, update_permission_property
 from frappe.tests import IntegrationTestCase
 
 from buildtogether.hr.timesheet_reminder import send_timesheet_reminders
@@ -24,7 +25,7 @@ class IntegrationTestTimesheetReminder(IntegrationTestCase):
 		)
 		settings.save()
 		# Only our test employees take part.
-		frappe.db.set_value("Employee", {"status": "Active"}, "custom_skip_timesheet_reminder", 1)
+		frappe.db.set_value("Employee", {"status": "Active"}, "custom_enable_timesheet_reminder", 0)
 
 		cls.missing = cls.make_employee("Missing")
 		cls.draft = cls.make_employee("Draft")
@@ -32,7 +33,7 @@ class IntegrationTestTimesheetReminder(IntegrationTestCase):
 		cls.make_timesheet(cls.make_employee("Submitted")).submit()
 		cls.make_leave(cls.make_employee("Leave"))
 		cls.give_holiday(cls.make_employee("Holiday"))
-		cls.make_employee("Skip", skip=1)
+		cls.make_employee("Disabled", enabled=0)
 		cls.make_employee("Joiner", joined="2026-11-19")
 
 	def setUp(self):
@@ -41,7 +42,7 @@ class IntegrationTestTimesheetReminder(IntegrationTestCase):
 		frappe.db.set_single_value("BuildTogether Settings", "enable_timesheet_reminders", 1)
 
 	@classmethod
-	def make_employee(cls, name, skip=0, joined="2026-01-01"):
+	def make_employee(cls, name, enabled=1, joined="2026-01-01"):
 		return frappe.get_doc(
 			{
 				"doctype": "Employee",
@@ -53,7 +54,7 @@ class IntegrationTestTimesheetReminder(IntegrationTestCase):
 				"cell_number": "9000000098",
 				"status": "Active",
 				"company_email": f"zzts-{name.lower()}@example.com",
-				"custom_skip_timesheet_reminder": skip,
+				"custom_enable_timesheet_reminder": enabled,
 			}
 		).insert()
 
@@ -134,3 +135,48 @@ class IntegrationTestTimesheetReminder(IntegrationTestCase):
 
 		self.assertEqual(send_timesheet_reminders(DAY), [])
 		self.assertFalse(self.queued())
+
+
+class IntegrationTestTimesheetReminderToggle(IntegrationTestCase):
+	"""Only HR roles can change Employee "Enable Timesheet Reminder"."""
+
+	def setUp(self):
+		self.emp = frappe.get_doc(
+			{
+				"doctype": "Employee",
+				"first_name": "Zzts Toggle",
+				"gender": "Male",
+				"date_of_birth": "1995-01-01",
+				"date_of_joining": "2026-01-01",
+				"company": frappe.db.get_value("Company", {}, "name"),
+				"cell_number": "9000000097",
+				"status": "Active",
+			}
+		).insert()
+		self.assertEqual(self.emp.custom_enable_timesheet_reminder, 1)
+
+	def save_as(self, roles):
+		email = f"zzts-{roles[0].lower().replace(' ', '-')}@example.com"
+		if not frappe.db.exists("User", email):
+			user = frappe.get_doc({"doctype": "User", "email": email, "first_name": "Zzts"}).insert()
+			user.add_roles(*roles)
+		doc = frappe.get_doc("Employee", self.emp.name)
+		doc.custom_enable_timesheet_reminder = 0
+		doc.first_name = "Zzts Changed"
+		with self.set_user(email):
+			doc.save()
+		return frappe.get_doc("Employee", self.emp.name)
+
+	def test_hr_can_turn_it_off(self):
+		self.assertEqual(self.save_as(["HR User"]).custom_enable_timesheet_reminder, 0)
+
+	def test_others_cannot_change_it(self):
+		# A desk role that may edit Employee details but holds no HR role.
+		if not frappe.db.exists("Role", "Zzts Employee Editor"):
+			frappe.get_doc({"doctype": "Role", "role_name": "Zzts Employee Editor"}).insert()
+		add_permission("Employee", "Zzts Employee Editor", permlevel=0)
+		update_permission_property("Employee", "Zzts Employee Editor", 0, "write", 1)
+
+		doc = self.save_as(["Zzts Employee Editor"])
+		self.assertEqual(doc.first_name, "Zzts Changed")
+		self.assertEqual(doc.custom_enable_timesheet_reminder, 1)

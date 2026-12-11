@@ -163,7 +163,7 @@ fixtures = [
         "dt": "Custom Field",
         "filters": [["name", "in", [
             "Employee-custom_biometric_id",
-            "Employee-custom_skip_timesheet_reminder"
+            "Employee-custom_enable_timesheet_reminder"
         ]]]
     },
     {
