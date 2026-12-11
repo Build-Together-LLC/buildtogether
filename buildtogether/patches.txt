@@ -7,3 +7,5 @@
 buildtogether.patches.remove_employee_custom_bank_fields
 buildtogether.patches.remove_employee_bank_mandatory
 buildtogether.patches.restrict_timesheet_reminder_toggle_to_hr
+buildtogether.patches.add_attendance_from_timesheet_flag
+buildtogether.patches.set_hr_settings_defaults

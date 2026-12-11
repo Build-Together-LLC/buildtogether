@@ -16,25 +16,50 @@ doc_events = {
 	"Bank Account": {
 		"autoname": "buildtogether.hr.bank_account.autoname",
 	},
+	"Timesheet": {
+		"on_submit": "buildtogether.hr.attendance.on_timesheet_change",
+		"on_cancel": "buildtogether.hr.attendance.on_timesheet_change",
+	},
 	"Interview Feedback": {
 		"validate": "buildtogether.recruitment.feedback.enforce_interviewer",
 		"on_submit": "buildtogether.recruitment.feedback.sync_applicant_status",
 	},
 }
 
+# Only users with both HR Manager and System Manager may open BuildTogether Settings.
+has_permission = {"BuildTogether Settings": "buildtogether.hr.access.has_permission"}
+
 scheduler_events = {
 	"cron": {
-		# 10 PM in the system time zone (Asia/Kolkata): remind about the previous day.
-		"0 22 * * *": ["buildtogether.hr.timesheet_reminder.send_daily_reminders"],
+		# Each job reads its day and time from BuildTogether Settings (HR tab) and runs when due.
+		"*/15 * * * *": [
+			"buildtogether.hr.schedule.reminder_tick",
+			"buildtogether.hr.schedule.attendance_tick",
+			"buildtogether.hr.schedule.payroll_tick",
+		],
 	},
 }
 
+after_install = "buildtogether.setup.after_install"
+
+# BuildTogether Settings is deliberately not a fixture; see buildtogether/setup.py.
 fixtures = [
-	{"dt": "BuildTogether Settings"},
 	{
 		"dt": "Custom Field",
 		"filters": [
-			["name", "in", ["Employee-custom_biometric_id", "Employee-custom_enable_timesheet_reminder"]]
+			[
+				"name",
+				"in",
+				[
+					"Employee-custom_biometric_id",
+					"Employee-custom_enable_timesheet_reminder",
+					"Employee-custom_attendance_from_timesheet",
+					"Attendance-custom_auto_marked",
+					"Attendance-custom_timesheets",
+					"Attendance-custom_attendance_run",
+					"Timesheet-custom_attendance",
+				],
+			]
 		],
 	},
 	{

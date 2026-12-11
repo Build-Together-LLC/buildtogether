@@ -5,6 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "general_tab",
   "email_settings_section",
   "sender_name",
   "cc_email",
@@ -13,12 +14,43 @@
   "enable_salary_slip_emails",
   "defaults",
   "default_holiday_list",
+  "hr_tab",
   "timesheet_reminder_section",
   "enable_timesheet_reminders",
+  "timesheet_reminder_days_after",
+  "timesheet_reminder_time",
+  "column_break_reminder",
   "timesheet_reminder_template",
-  "timesheet_summary_template"
+  "timesheet_summary_template",
+  "last_timesheet_reminder_on",
+  "attendance_section",
+  "enable_auto_attendance",
+  "attendance_start_date",
+  "attendance_wait_days",
+  "attendance_run_time",
+  "column_break_attendance",
+  "reprocess_on_timesheet_change",
+  "count_only_shift_window",
+  "email_attendance_summary",
+  "attendance_processed_till",
+  "last_attendance_run_on",
+  "payroll_section",
+  "enable_auto_payroll",
+  "payroll_day_of_month",
+  "payroll_run_time",
+  "column_break_payroll",
+  "payroll_company",
+  "submit_salary_slips_automatically",
+  "last_payroll_period",
+  "last_payroll_run_on",
+  "last_payroll_result"
  ],
  "fields": [
+  {
+   "fieldname": "general_tab",
+   "fieldtype": "Tab Break",
+   "label": "General"
+  },
   {
    "fieldname": "email_settings_section",
    "fieldtype": "Section Break",
@@ -64,6 +96,11 @@
    "options": "Holiday List"
   },
   {
+   "fieldname": "hr_tab",
+   "fieldtype": "Tab Break",
+   "label": "HR"
+  },
+  {
    "fieldname": "timesheet_reminder_section",
    "fieldtype": "Section Break",
    "label": "Timesheet Reminder"
@@ -74,6 +111,29 @@
    "fieldname": "enable_timesheet_reminders",
    "fieldtype": "Check",
    "label": "Timesheet Reminder Emails"
+  },
+  {
+   "fieldname": "timesheet_reminder_days_after",
+   "fieldtype": "Int",
+   "label": "Remind After (days)",
+   "default": "1",
+   "depends_on": "enable_timesheet_reminders",
+   "non_negative": 1,
+   "description": "0 = same day, 1 = the next day. The reminder is about the day this many days back."
+  },
+  {
+   "fieldname": "timesheet_reminder_time",
+   "fieldtype": "Time",
+   "label": "Reminder Time",
+   "default": "22:00:00",
+   "depends_on": "enable_timesheet_reminders",
+   "mandatory_depends_on": "enable_timesheet_reminders",
+   "description": "Sent once a day, at the first check after this time."
+  },
+  {
+   "fieldname": "column_break_reminder",
+   "fieldtype": "Column Break",
+   "label": ""
   },
   {
    "depends_on": "enable_timesheet_reminders",
@@ -90,13 +150,172 @@
    "fieldtype": "Link",
    "label": "HR Summary Template",
    "options": "Email Template"
+  },
+  {
+   "fieldname": "last_timesheet_reminder_on",
+   "fieldtype": "Date",
+   "label": "Last Reminder Run",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "attendance_section",
+   "fieldtype": "Section Break",
+   "label": "Attendance from Timesheet"
+  },
+  {
+   "fieldname": "enable_auto_attendance",
+   "fieldtype": "Check",
+   "label": "Mark Attendance from Timesheets",
+   "default": "0",
+   "description": "Marks Present, Half Day or Absent from submitted Timesheets, using the working hours of each employee's Shift Type."
+  },
+  {
+   "fieldname": "attendance_start_date",
+   "fieldtype": "Date",
+   "label": "Start From",
+   "depends_on": "enable_auto_attendance",
+   "mandatory_depends_on": "enable_auto_attendance",
+   "description": "First day to mark. Nothing before this date is touched."
+  },
+  {
+   "fieldname": "attendance_wait_days",
+   "fieldtype": "Int",
+   "label": "Wait (days)",
+   "default": "1",
+   "depends_on": "enable_auto_attendance",
+   "non_negative": 1,
+   "description": "Extra days employees get to fill the timesheet. 1 = the 10th is marked on the 12th."
+  },
+  {
+   "fieldname": "attendance_run_time",
+   "fieldtype": "Time",
+   "label": "Run Time",
+   "default": "02:00:00",
+   "depends_on": "enable_auto_attendance",
+   "mandatory_depends_on": "enable_auto_attendance"
+  },
+  {
+   "fieldname": "column_break_attendance",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "reprocess_on_timesheet_change",
+   "fieldtype": "Check",
+   "label": "Re-mark When a Timesheet Changes",
+   "default": "1",
+   "depends_on": "enable_auto_attendance",
+   "description": "A timesheet submitted or cancelled for an already marked day updates that day."
+  },
+  {
+   "fieldname": "count_only_shift_window",
+   "fieldtype": "Check",
+   "label": "Count Only Hours Inside the Shift Window",
+   "default": "0",
+   "depends_on": "enable_auto_attendance"
+  },
+  {
+   "fieldname": "email_attendance_summary",
+   "fieldtype": "Check",
+   "label": "Email Run Summary to CC Email",
+   "default": "1",
+   "depends_on": "enable_auto_attendance"
+  },
+  {
+   "fieldname": "attendance_processed_till",
+   "fieldtype": "Date",
+   "label": "Marked Up To",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "enable_auto_attendance"
+  },
+  {
+   "fieldname": "last_attendance_run_on",
+   "fieldtype": "Date",
+   "label": "Last Attendance Run",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "payroll_section",
+   "fieldtype": "Section Break",
+   "label": "Monthly Salary Slips"
+  },
+  {
+   "fieldname": "enable_auto_payroll",
+   "fieldtype": "Check",
+   "label": "Create Salary Slips Every Month",
+   "default": "0",
+   "description": "Creates last month's Payroll Entry, which makes draft salary slips for employees with a submitted Salary Structure Assignment."
+  },
+  {
+   "fieldname": "payroll_day_of_month",
+   "fieldtype": "Int",
+   "label": "Day of Month",
+   "default": "4",
+   "depends_on": "enable_auto_payroll",
+   "mandatory_depends_on": "enable_auto_payroll",
+   "description": "1 to 31. A short month uses its last day. Attendance for the last days of the month is marked only after the wait set above."
+  },
+  {
+   "fieldname": "payroll_run_time",
+   "fieldtype": "Time",
+   "label": "Run Time",
+   "default": "06:00:00",
+   "depends_on": "enable_auto_payroll",
+   "mandatory_depends_on": "enable_auto_payroll"
+  },
+  {
+   "fieldname": "column_break_payroll",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "payroll_company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "depends_on": "enable_auto_payroll",
+   "description": "Blank = the default company."
+  },
+  {
+   "fieldname": "submit_salary_slips_automatically",
+   "fieldtype": "Check",
+   "label": "Submit Salary Slips Automatically",
+   "default": "0",
+   "depends_on": "enable_auto_payroll",
+   "description": "Off = slips stay in draft for HR to review."
+  },
+  {
+   "fieldname": "last_payroll_period",
+   "fieldtype": "Data",
+   "label": "Last Payroll Month",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "last_payroll_run_on",
+   "fieldtype": "Date",
+   "label": "Last Payroll Attempt",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "last_payroll_result",
+   "fieldtype": "Small Text",
+   "label": "Last Payroll Result",
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-11 12:00:00.000000",
+ "modified": "2026-12-12 12:00:00.000000",
  "modified_by": "shivaparadise2006@gmail.com",
  "module": "BuildTogether",
  "name": "BuildTogether Settings",
