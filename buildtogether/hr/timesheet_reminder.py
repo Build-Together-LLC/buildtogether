@@ -1,7 +1,7 @@
 """Daily timesheet reminder.
 
-Every night (cron in hooks.py) employees who have no *submitted* Timesheet for
-the previous day get an email built from the Email Template chosen in
+Once a day, at the time set in BuildTogether Settings (hr/schedule.py), employees who
+have no *submitted* Timesheet for the day set there (default: yesterday) get an email built from the Email Template chosen in
 BuildTogether Settings, and HR gets one summary of everyone who missed.
 
 Nobody is reminded for a day that is a holiday in their Holiday List, that is
@@ -10,13 +10,14 @@ date, or when HR has unticked "Enable Timesheet Reminder" on the Employee.
 """
 
 import frappe
-from frappe.utils import add_days, formatdate, get_url_to_form, get_url_to_list, getdate, today
+from frappe.utils import add_days, cint, formatdate, get_url_to_form, get_url_to_list, getdate, today
 from hrms.utils.holiday_list import get_holiday_list_assignments, resolve_holiday_list_assignment
 
 
 def send_daily_reminders():
-	"""Scheduler entry point: remind about yesterday."""
-	send_timesheet_reminders(add_days(today(), -1))
+	"""Remind about the day set in BuildTogether Settings (default: yesterday)."""
+	days_after = frappe.get_cached_doc("BuildTogether Settings").timesheet_reminder_days_after
+	send_timesheet_reminders(add_days(today(), -cint(days_after if days_after is not None else 1)))
 
 
 def send_timesheet_reminders(date):
