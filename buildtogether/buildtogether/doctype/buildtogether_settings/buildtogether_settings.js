@@ -63,3 +63,77 @@ function payroll_dialog() {
 	});
 	d.show();
 }
+
+// Hints that follow the values on the form, so they never state a fixed day or time.
+const HINT_FIELDS = [
+	"timesheet_reminder_days_after",
+	"timesheet_reminder_time",
+	"attendance_wait_days",
+	"attendance_run_time",
+	"payroll_day_of_month",
+	"payroll_run_time",
+];
+
+function ordinal(n) {
+	const s = ["th", "st", "nd", "rd"];
+	const v = n % 100;
+	return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+function clock(value, fallback) {
+	return moment(value || fallback, "HH:mm:ss").format("hh:mm A");
+}
+
+function days(n) {
+	return n === 1 ? __("1 day") : __("{0} days", [n]);
+}
+
+function set_hints(frm) {
+	const d = frm.doc;
+	const remind_after = cint(d.timesheet_reminder_days_after);
+	const wait = cint(d.attendance_wait_days);
+	const marked_after = wait + 1;
+	const payroll_day = cint(d.payroll_day_of_month);
+
+	frm.set_df_property(
+		"enable_timesheet_reminders",
+		"description",
+		__("Every day at {0}, emails employees who have not submitted the Timesheet for {1}.", [
+			clock(d.timesheet_reminder_time, "22:00:00"),
+			remind_after === 0
+				? __("the same day")
+				: remind_after === 1
+					? __("the previous day")
+					: __("the day {0} back", [days(remind_after)]),
+		])
+	);
+
+	frm.set_df_property(
+		"attendance_wait_days",
+		"description",
+		__("A day is marked {0} after that day, at {1}. For example the 10th is marked on the {2}.", [
+			days(marked_after),
+			clock(d.attendance_run_time, "02:00:00"),
+			ordinal(10 + marked_after),
+		])
+	);
+
+	let payroll = __("Salary slips are created on the {0} of each month at {1}.", [
+		ordinal(payroll_day || 1),
+		clock(d.payroll_run_time, "06:00:00"),
+	]);
+	if (payroll_day && payroll_day <= marked_after) {
+		payroll +=
+			" " +
+			__(
+				"The last day of the month is marked only on the {0}, so it will not be in these slips. Use the {1} or later.",
+				[ordinal(marked_after), ordinal(marked_after + 1)]
+			);
+	}
+	frm.set_df_property("payroll_day_of_month", "description", payroll);
+}
+
+for (const field of HINT_FIELDS) {
+	frappe.ui.form.on("BuildTogether Settings", { [field]: set_hints });
+}
+frappe.ui.form.on("BuildTogether Settings", { onload_post_render: set_hints, refresh: set_hints });

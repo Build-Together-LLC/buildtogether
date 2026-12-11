@@ -107,7 +107,7 @@
   },
   {
    "default": "0",
-   "description": "Every night at 10 PM, email employees who have not submitted a Timesheet for the previous day.",
+   "description": "Emails employees who have not submitted a Timesheet for the day set below.",
    "fieldname": "enable_timesheet_reminders",
    "fieldtype": "Check",
    "label": "Timesheet Reminder Emails"
@@ -119,7 +119,7 @@
    "default": "1",
    "depends_on": "enable_timesheet_reminders",
    "non_negative": 1,
-   "description": "0 = same day, 1 = the next day. The reminder is about the day this many days back."
+   "description": "How many days after the working day the reminder goes out. 0 = the same day."
   },
   {
    "fieldname": "timesheet_reminder_time",
@@ -185,7 +185,7 @@
    "default": "1",
    "depends_on": "enable_auto_attendance",
    "non_negative": 1,
-   "description": "Extra days employees get to fill the timesheet. 1 = the 10th is marked on the 12th."
+   "description": "Extra days employees get to fill the timesheet before a day is marked."
   },
   {
    "fieldname": "attendance_run_time",
@@ -248,7 +248,7 @@
    "fieldtype": "Check",
    "label": "Create Salary Slips Every Month",
    "default": "0",
-   "description": "Creates last month's Payroll Entry, which makes draft salary slips for employees with a submitted Salary Structure Assignment."
+   "description": "Creates the previous month's Payroll Entry, which makes draft salary slips for employees with a submitted Salary Structure Assignment."
   },
   {
    "fieldname": "payroll_day_of_month",
@@ -257,7 +257,7 @@
    "default": "4",
    "depends_on": "enable_auto_payroll",
    "mandatory_depends_on": "enable_auto_payroll",
-   "description": "1 to 31. A short month uses its last day. Attendance for the last days of the month is marked only after the wait set above."
+   "description": "Day of the month the salary slips are created, 1 to 31. A short month uses its last day."
   },
   {
    "fieldname": "payroll_run_time",
@@ -315,7 +315,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-12 12:00:00.000000",
+ "modified": "2026-12-12 18:00:00.000000",
  "modified_by": "shivaparadise2006@gmail.com",
  "module": "BuildTogether",
  "name": "BuildTogether Settings",
