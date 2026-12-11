@@ -6,5 +6,4 @@
 # Patches added in this section will be executed after doctypes are migrated
 buildtogether.patches.remove_employee_custom_bank_fields
 buildtogether.patches.remove_employee_bank_mandatory
-buildtogether.patches.timesheet_reminder_toggle_permissions
-buildtogether.patches.hide_timesheet_reminder_toggle_from_employees
+buildtogether.patches.restrict_timesheet_reminder_toggle_to_hr

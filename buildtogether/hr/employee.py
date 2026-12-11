@@ -1,18 +1,16 @@
 import re
 
 import frappe
+from frappe import _
 
 
-def validate_names(doc, method):
-	"""
-	Allow single-name Employee records (last_name optional).
-	Safely build employee_name from whatever name parts exist.
-	"""
+def validate_names(doc, method=None):
+	"""Build employee_name from the name parts that exist, so a first name alone is enough."""
 	name_parts = [doc.first_name, doc.middle_name, doc.last_name]
 	full_name = " ".join(part.strip() for part in name_parts if part and part.strip())
 
 	if not full_name:
-		frappe.throw("Employee must have at least a First Name.")
+		frappe.throw(_("Employee must have at least a First Name."))
 
 	doc.employee_name = full_name
 
@@ -28,7 +26,7 @@ def clean_account_no(value):
 
 
 def normalize_bank_details(doc, method=None):
-	"""Employee validate: keep the account number and IFSC in one canonical form."""
+	"""Store the account number without separators and the IFSC in upper case."""
 	if doc.bank_ac_no:
 		doc.bank_ac_no = clean_account_no(doc.bank_ac_no)
 	if doc.ifsc_code:
@@ -58,13 +56,16 @@ def sync_bank_account(doc, method=None):
 			reference_name=doc.name,
 		)
 		frappe.msgprint(
-			f"Could not create or update the Bank Account for {doc.employee_name}. See the Error Log.",
+			_("Could not create or update the Bank Account for {0}. See the Error Log.").format(
+				doc.employee_name
+			),
 			indicator="orange",
 			alert=True,
 		)
 
 
 def _upsert_bank_account(doc):
+	"""Update the matching Bank Account, or add a new default one for a new bank or number."""
 	number = clean_account_no(doc.bank_ac_no)
 
 	# One query: everything this employee already has.
@@ -106,7 +107,7 @@ def _upsert_bank_account(doc):
 		ba.is_default = 1  # ERPNext un-defaults the employee's other accounts on save
 		ba.disabled = 0
 		ba.save(ignore_permissions=True)
-		frappe.msgprint(f"Bank Account {ba.name} updated for {doc.employee_name}", alert=True)
+		frappe.msgprint(_("Bank Account {0} updated for {1}").format(ba.name, doc.employee_name), alert=True)
 		return
 
 	# Different bank or account number: keep the old account untouched, add a new default one.
@@ -123,9 +124,10 @@ def _upsert_bank_account(doc):
 			**details,
 		}
 	).insert(ignore_permissions=True)
-	frappe.msgprint(f"Bank Account {ba.name} created for {doc.employee_name}", alert=True)
+	frappe.msgprint(_("Bank Account {0} created for {1}").format(ba.name, doc.employee_name), alert=True)
 
 
 def _ensure_account_type(name):
+	"""Create the Bank Account Type if the site does not have it yet."""
 	if not frappe.db.exists("Bank Account Type", name):
 		frappe.get_doc({"doctype": "Bank Account Type", "account_type": name}).insert(ignore_permissions=True)

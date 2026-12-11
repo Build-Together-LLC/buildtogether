@@ -2,9 +2,6 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import today
 
-# Only link targets we create ourselves, so no other test records are pulled in.
-IGNORE_TEST_RECORD_DEPENDENCIES = ["Company", "Bank", "Bank Account Type"]
-
 
 class IntegrationTestEmployeeBankAccount(IntegrationTestCase):
 	"""Employee save creates / updates / reuses the Bank Account; nothing is mandatory."""
